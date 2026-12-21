@@ -3,14 +3,17 @@ source "$(dirname "$0")/lib/common.sh"
 need curl
 RUNTIME=""
 if command -v podman >/dev/null; then RUNTIME=podman; elif command -v docker >/dev/null; then RUNTIME=docker; else die 'Install podman or docker first.'; fi
-BUILD="$WORK/flashrom-build"; rm -rf "$BUILD"; mkdir -p "$BUILD"
+BUILD="$WORK/flashrom-build"
+if [ "$RUNTIME" = podman ]; then podman unshare rm -rf "$BUILD"; else rm -rf "$BUILD"; fi
+mkdir -p "$BUILD"
 info 'Building flashrom 1.2.1 in Debian 11 for generic x86-64 (D2700-safe baseline)'
 "$RUNTIME" run --rm -v "$BUILD:/work" docker.io/library/debian:11 /bin/bash -ceu '
  export DEBIAN_FRONTEND=noninteractive
- apt-get update
+ printf "deb http://archive.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian-security bullseye-security main\n" > /etc/apt/sources.list
+ apt-get -o Acquire::Check-Valid-Until=false update
  apt-get install -y build-essential curl ca-certificates bzip2 pkg-config file
  cd /work
- curl -fL -o pciutils.tar.gz https://mj.ucw.cz/download/linux/pci/pciutils-3.10.0.tar.gz
+ curl -fL -o pciutils.tar.gz https://mirrors.kernel.org/pub/software/utils/pciutils/pciutils-3.10.0.tar.gz
  printf "%s  %s\n" "08ed5ccde46679998fa4ae21346e755b4451617f70348bacdf872b636f55b708" "pciutils.tar.gz" | sha256sum -c -
  tar xf pciutils.tar.gz
  mkdir -p /work/pciroot

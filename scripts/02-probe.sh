@@ -18,5 +18,5 @@ grep -Fq 'BIOS region (0x00011000-0x00210fff) is read-write' "$LOG" || die 'Expe
 for n in 0 1 2 3 4; do grep -Fq "(PR$n is unused)" "$LOG" || die "PR$n is not unused."; done
 grep -Fq 'density of 4096 kB' "$LOG" || die '4 MiB opaque flash not confirmed.'
 grep -Fq '1024 erase blocks with 4096 B each' "$LOG" || die '4 KiB erase geometry not confirmed.'
-grep -Eq '^4194304\r?$' "$LOG" || die 'flashrom --flash-size did not report 4194304.'
+grep -Eq '^4194304[[:cntrl:]]?$' "$LOG" || die 'flashrom --flash-size did not report 4194304.'
 printf 'PROBE_SAFE_PROFILE=YES\n' | tee "$ARTIFACTS/probe.env"

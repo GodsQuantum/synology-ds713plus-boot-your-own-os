@@ -31,7 +31,7 @@ set -eu
 D="\$1"; F=/root/flashrom-d2700
 CUR="\$D/native-current-4MiB.bin"; NEW="\$D/native-candidate-4MiB.bin"; L="\$D/native-patch.layout"
 "\$F" -p internal:ich_spi_mode=hwseq --flash-size -VV > "\$D/native-live-probe.log" 2>&1
-grep -Eq '^4194304\r?\$' "\$D/native-live-probe.log" || exit 20
+grep -Eq '^4194304[[:cntrl:]]?\$' "\$D/native-live-probe.log" || exit 20
 grep -q '1024 erase blocks with 4096 B each' "\$D/native-live-probe.log" || exit 21
 grep -q 'BIOS region (0x00011000-0x00210fff) is read-write' "\$D/native-live-probe.log" || exit 22
 grep -q 'BIOS Write Enable: enabled' "\$D/native-live-probe.log" || exit 23

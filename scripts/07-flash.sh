@@ -39,7 +39,7 @@ START_DEC=\$((0x\$START)); END_DEC=\$((0x\$END))
 [ \$(((END_DEC + 1) % 4096)) -eq 0 ] || abort 'patchzone end not 4K aligned'
 
 "\$F" -p internal:ich_spi_mode=hwseq --flash-size -VV > "\$D/flash-live-probe.log" 2>&1 || abort 'hwseq probe failed'
-grep -Eq '^4194304\r?\$' "\$D/flash-live-probe.log" || abort 'SPI size is not 4 MiB'
+grep -Eq '^4194304[[:cntrl:]]?\$' "\$D/flash-live-probe.log" || abort 'SPI size is not 4 MiB'
 grep -q '1024 erase blocks with 4096 B each' "\$D/flash-live-probe.log" || abort '4 KiB erase geometry not confirmed'
 grep -q 'BIOS region (0x00011000-0x00210fff) is read-write' "\$D/flash-live-probe.log" || abort 'BIOS region not read-write'
 grep -q 'BIOS Write Enable: enabled' "\$D/flash-live-probe.log" || abort 'BIOSWE not enabled'
